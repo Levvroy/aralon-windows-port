@@ -28,7 +28,7 @@ mkdir -p obj patched; cp managed/*.dll patched/
 $PORT patch --dll managed/Assembly-CSharp-firstpass.dll --spec patches/aralon-4.53-win.json --out obj/firstpass.il.dll
 "$CSC" -nologo -target:library -out:patched\\PortShim.dll src\\PortShim.cs src\\PortInfo.cs
 $PS tools/retarget.ps1 -In obj\\firstpass.il.dll -Out obj\\Assembly-CSharp-firstpass.dll
-SRC=""; for n in Win Pad Plus SaveCore Loot Lang Hud Skin Build Hunt Forge Book Codex CodexData Info; do SRC="$SRC src\\Port$n.cs"; done
+SRC=""; for n in Win Pad Plus SaveCore Loot Lang Hud Skin Build Hunt Forge Book Codex CodexData Map MapData Nav Info; do SRC="$SRC src\\Port$n.cs"; done
 "$CSC" -nologo -target:library -out:patched\\PortWin.dll -r:shell\\Shell_Data\\Managed\\UnityEngine.dll -r:obj\\Assembly-CSharp-firstpass.dll -r:patched\\PortShim.dll $SRC
 $PS tools/inject_win.ps1 obj\\Assembly-CSharp-firstpass.dll patched\\PortWin.dll patched\\Assembly-CSharp-firstpass.dll
 $PORT refs --game patched --managed shell/Shell_Data/Managed --own $OWN
@@ -38,7 +38,9 @@ $PY tools/hide_dialog.py "$OUT/Aralon_Data/mainData"
 $PY tools/dpi_manifest.py "$OUT/Aralon.exe"
 $PY tools/icon.py "$OUT/Aralon.exe"
 $PY tools/exe_info.py "$OUT/Aralon.exe"
-mkdir -p "$OUT/Lang"; cp game/lang/id.txt "$OUT/Lang/"; cp game/README.txt game/CREDITS.txt "$OUT/"
+mkdir -p "$OUT/Lang"; cp game/lang/id.txt "$OUT/Lang/"
+if [ -f game/lang/Bitter.ttf ]; then $PY tools/lang_tex.py; cp -r obj/tex "$OUT/Lang/"; else echo "NOTE: game/lang/Bitter.ttf not found, text inside pictures stays in English"; fi
+cp game/README.txt game/CREDITS.txt "$OUT/"
 if [ -f game/visual/d3d9.dll ]; then cp -r game/visual/. "$OUT/"; cp game/LICENSE-ReShade.txt "$OUT/"; else echo "NOTE: game/visual/d3d9.dll not found, building without the visual effects"; fi
 $PORT check --out "$OUT"
 echo "Done: $OUT/Aralon.exe"

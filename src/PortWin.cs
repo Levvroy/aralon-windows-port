@@ -61,9 +61,9 @@ public static class PortWin
 {
     const BindingFlags BF = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
     public static readonly string[] Act = { "Forward","Backward","Left","Right","CamUp","CamDown","CamLeft","CamRight","ClimbUp","ClimbDown",
-        "Interact","NextTarget","Slot1","Slot2","Slot3","Slot4","Slot5","NextSlotPage","Inventory","Stats","Skills","Quests","Map","Craft","GameMenu","Settings","ShowCursor","QuickSave","QuickLoad","Defend","Unstick","Book" };
+        "Interact","NextTarget","Slot1","Slot2","Slot3","Slot4","Slot5","NextSlotPage","Inventory","Stats","Skills","Quests","Map","Craft","GameMenu","Settings","ShowCursor","QuickSave","QuickLoad","Defend","Unstick","Book","Minimap","NextQuest" };
     static readonly KeyCode[] Def = { KeyCode.W,KeyCode.S,KeyCode.A,KeyCode.D,KeyCode.UpArrow,KeyCode.DownArrow,KeyCode.LeftArrow,KeyCode.RightArrow,KeyCode.R,KeyCode.F,
-        KeyCode.E,KeyCode.Tab,KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4,KeyCode.Alpha5,KeyCode.Alpha6,KeyCode.I,KeyCode.C,KeyCode.K,KeyCode.J,KeyCode.M,KeyCode.L,KeyCode.Escape,KeyCode.F10,KeyCode.LeftAlt,KeyCode.F5,KeyCode.F9,KeyCode.Q,KeyCode.F8,KeyCode.B };
+        KeyCode.E,KeyCode.Tab,KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4,KeyCode.Alpha5,KeyCode.Alpha6,KeyCode.I,KeyCode.C,KeyCode.K,KeyCode.J,KeyCode.M,KeyCode.L,KeyCode.Escape,KeyCode.F10,KeyCode.LeftAlt,KeyCode.F5,KeyCode.F9,KeyCode.Q,KeyCode.F8,KeyCode.B,KeyCode.N,KeyCode.T };
     public static KeyCode[] Key = (KeyCode[])Def.Clone();
     public static float Sens = 1f, Volume = 1f, Zoom = 0f, Bright = 1f, Gui = 1f; public static bool VSync = true, MouseLook = true, BigHud = false, TouchPad = false; public static int AA = 2, W = 1280, H = 720; public static int Mode = 2;      // 0 jendela, 1 fullscreen eksklusif, 2 borderless
     // Nama tombol yang enak dibaca: Alpha1 -> 1, LeftAlt -> Left Alt, UpArrow -> Up.
@@ -195,7 +195,7 @@ public static class PortWin
         if (Tutorial) { if (Input.GetKeyDown(Key[10]) || Input.GetKeyDown(KeyCode.Return) || PortPad.Hit(PortPad.A)) CloseTutorial(ui); return; }
         if (Down(27) && !p.isDead) { s.SaveGame(FileMgr.AUTOSAVE_INDEX); ui.guiMessageGame.ShowMessage("Quick saved"); }
         if (Down(28)) { ZoneInfo z = s.getZoneInfo(); if (z != null && z.zoneMusicMgr != null) z.zoneMusicMgr.onSceneDone(); ((GameDataMgr)UnityEngine.Object.FindObjectOfType(typeof(GameDataMgr))).LoadGameFull(FileMgr.AUTOSAVE_INDEX); return; }
-        if (Down(30)) PortScene.Unstick();
+        if (Down(30)) PortScene.Unstick(); if (Input.GetKeyDown(Key[32])) PortMap.Cycle(); if (Input.GetKeyDown(Key[33]) && PortMap.Guide) PortNav.Step(1);
         if (Down(10)) Press(ui.elemDefaultAction);
         if (Down(29)) Press(ui.elemDefend);
         for (int i = 0; i < 5; i++) if (Down(12 + i) && ui.elemActionLink != null && i < ui.elemActionLink.Length) Press(ui.elemActionLink[i]);
@@ -216,21 +216,21 @@ public static class PortWin
     }
     public static Tip GetTip(GameDataLoader d, string id)
     {
-        Tip t = d.getTip(id); if (t == null || t.tipText == null) return t; bool c = PortPad.Active; string e = c ? "A (Cross)" : KeyName(Key[10]), x = null;
+        Tip t = d.getTip(id); if (t == null || t.tipText == null) return t; bool c = PortPad.Active; string e = c ? PortLang.P("A (Cross)", "A (Silang)") : KeyName(Key[10]), x = null;
         switch (id)
         {
-            case "Tip3": x = "To move around, use " + (c ? "the left stick." : Key[0] + ", " + Key[2] + ", " + Key[1] + " and " + Key[3] + "."); break;
-            case "Tip4": t.name = "Look Around"; x = "Use " + (c ? "the right stick to look around. Click it to change the zoom." : "the mouse to look around, and the wheel to zoom. Hold " + Key[26] + " to free the cursor."); break;
-            case "Tip5": x = "You have targeted a container.  To open the container and see its contents, press " + e + "."; break;
-            case "Tip6": x = "You will automatically target nearby objects.  You can also press " + (c ? "B (Circle)" : Key[11].ToString()) + " to change the target."; break;
-            case "Tip7": x = "You have targeted a doorway to another area.  To go through the doorway, press " + e + "."; break;
-            case "Tip8": x = "Press " + e + " to interact with objects in the world.  The action icon will change based on what you have targeted."; break;
-            case "Tip9": x = "You have targeted a dead body.  Press " + e + " to search the body.  Search defeated enemies to receive items and gold coins."; break;
-            case "Tip2": x = "You can link a weapon to your action bar. Press its slot button to equip the weapon at any time."; break;
-            case "Tip12": x = "You can link an ability or an item to your action bar. Just view the details of the ability or item and click the \"Link\" button."; break;
-            case "Tip13": if (!PortView.Classic) x = "The action bar at the bottom of the screen can hold 10 action links.  " + (c ? "Slots 1 to 3 are X, Y and RB. Hold LB for slots 4 to 8." : "Press 1 to 9 and 0 to use them."); break;
-            case "Tip15": x = "Press " + e + " to swing your weapon."; break;
-            case "Tip16": x = "Press " + (c ? "LT (L2)" : Key[29].ToString()) + " to attempt to block or parry an incoming attack."; break;
+            case "Tip3": x = PortLang.Id ? "Untuk bergerak, pakai " + (c ? "stik kiri." : Key[0] + ", " + Key[2] + ", " + Key[1] + ", dan " + Key[3] + ".") : ("To move around, use " + (c ? "the left stick." : Key[0] + ", " + Key[2] + ", " + Key[1] + " and " + Key[3] + ".")); break;
+            case "Tip4": t.name = PortLang.P("Look Around", "Melihat Sekitar"); x = PortLang.Id ? "Pakai " + (c ? "stik kanan untuk melihat sekitar. Tekan stiknya untuk mengubah zoom." : "mouse untuk melihat sekitar dan roda untuk zoom. Tahan " + KeyName(Key[26]) + " untuk memunculkan kursor.") : ("Use " + (c ? "the right stick to look around. Click it to change the zoom." : "the mouse to look around, and the wheel to zoom. Hold " + Key[26] + " to free the cursor.")); break;
+            case "Tip5": x = PortLang.Id ? "Sasaranmu sebuah wadah. Tekan " + e + " untuk membuka dan melihat isinya." : ("You have targeted a container.  To open the container and see its contents, press " + e + "."); break;
+            case "Tip6": x = PortLang.Id ? "Benda di dekatmu disasar otomatis. Tekan " + (c ? "B (Bulat)" : Key[11].ToString()) + " untuk mengganti sasaran." : ("You will automatically target nearby objects.  You can also press " + (c ? "B (Circle)" : Key[11].ToString()) + " to change the target."); break;
+            case "Tip7": x = PortLang.Id ? "Sasaranmu pintu ke daerah lain. Tekan " + e + " untuk melewatinya." : ("You have targeted a doorway to another area.  To go through the doorway, press " + e + "."); break;
+            case "Tip8": x = PortLang.Id ? "Tekan " + e + " untuk memakai benda di sekitarmu. Ikon aksi berubah mengikuti sasaranmu." : ("Press " + e + " to interact with objects in the world.  The action icon will change based on what you have targeted."); break;
+            case "Tip9": x = PortLang.Id ? "Sasaranmu sesosok mayat. Tekan " + e + " untuk menggeledahnya. Geledah musuh yang kalah untuk mendapat benda dan emas." : ("You have targeted a dead body.  Press " + e + " to search the body.  Search defeated enemies to receive items and gold coins."); break;
+            case "Tip2": x = PortLang.Id ? "Kau bisa memasang senjata di bilah aksi. Tekan tombol slotnya untuk memakai senjata itu kapan saja." : ("You can link a weapon to your action bar. Press its slot button to equip the weapon at any time."); break;
+            case "Tip12": x = PortLang.Id ? "Kau bisa memasang kemampuan atau benda di bilah aksi. Buka rinciannya, lalu klik tombol \"Pasang\"." : ("You can link an ability or an item to your action bar. Just view the details of the ability or item and click the \"Link\" button."); break;
+            case "Tip13": if (!PortView.Classic) x = PortLang.Id ? "Bilah aksi di bawah layar memuat 10 slot. " + (c ? "Slot 1 sampai 3 adalah X, Y, dan RB. Tahan LB untuk slot 4 sampai 8." : "Tekan 1 sampai 9 dan 0 untuk memakainya.") : ("The action bar at the bottom of the screen can hold 10 action links.  " + (c ? "Slots 1 to 3 are X, Y and RB. Hold LB for slots 4 to 8." : "Press 1 to 9 and 0 to use them.")); break;
+            case "Tip15": x = PortLang.Id ? "Tekan " + e + " untuk mengayunkan senjatamu." : ("Press " + e + " to swing your weapon."); break;
+            case "Tip16": x = PortLang.Id ? "Tekan " + (c ? "LT (L2)" : Key[29].ToString()) + " untuk mencoba menahan atau menangkis serangan." : ("Press " + (c ? "LT (L2)" : Key[29].ToString()) + " to attempt to block or parry an incoming attack."); break;
         }
         if (x != null) t.tipText.txt = "\n" + Wrap(x, 40); else if (!PortView.Classic && !t.tipText.txt.StartsWith("\n")) t.tipText.txt = "\n" + t.tipText.txt;     // baris kosong: di layout ringkas teks menabrak judul
         return t;
@@ -316,7 +316,7 @@ public static class PortWin
             if (e != null && !e.hidden && Array.IndexOf(want, e.m_UserData2 as string) >= 0) { tv.onTouch(e); return; }
     }
 
-    public static void Defaults() { Key = (KeyCode[])Def.Clone(); Sens = 1f; Volume = 1f; Zoom = 0f; Bright = 1f; Gui = 1f; VSync = true; MouseLook = true; AA = 2; PortPad.Enabled = true; PortPad.Rumble = true; PortPad.Sens = 1f; PortScene.View = 2f; PortScene.Fov = 0f; PortScene.Cap = 0; TouchPad = false; PortHud.Pc = PortLoot.Variety = PortLoot.Elites = PortLoot.Quick = PortHunt.Respawn = true; }
+    public static void Defaults() { Key = (KeyCode[])Def.Clone(); Sens = 1f; Volume = 1f; Zoom = 0f; Bright = 1f; Gui = 1f; VSync = true; MouseLook = true; AA = 2; PortPad.Enabled = true; PortPad.Rumble = true; PortPad.Sens = 1f; PortScene.View = 2f; PortScene.Fov = 0f; PortMap.Size = PortMap.Range = 1; PortMap.Guide = PortMap.Marker = true; PortScene.Cap = 0; TouchPad = false; PortHud.Pc = PortLoot.Variety = PortLoot.Elites = PortLoot.Quick = PortHunt.Respawn = true; }
     public static void Load()
     {
         try
@@ -336,7 +336,7 @@ public static class PortWin
                     else if (k == "MouseLook") MouseLook = v == "1"; else if (k == "TouchPad") TouchPad = v == "1"; else if (k == "BigHud") BigHud = v == "1"; else if (k == "VSync") VSync = v == "1"; else if (k == "AntiAliasing") AA = int.Parse(v);
                     else if (k == "Width") W = int.Parse(v); else if (k == "Height") H = int.Parse(v); else if (k == "Fullscreen") Mode = v == "1" ? 1 : 0; else if (k == "Display") Mode = Mathf.Clamp(int.Parse(v), 0, 2);
                     else if (k == "Controller") PortPad.Enabled = v == "1"; else if (k == "Rumble") PortPad.Rumble = v == "1"; else if (k == "ViewDistance") PortScene.View = Mathf.Clamp(float.Parse(v, ci), 1f, 3f); else if (k == "FieldOfView") PortScene.Fov = Mathf.Clamp(float.Parse(v, ci), 0f, 30f); else if (k == "FpsLimit") PortScene.Cap = Mathf.Clamp(int.Parse(v), 0, 240);
-                    else if (k == "Language") PortLang.Id = v.ToLower() != "en"; else if (k == "PcHud") PortHud.Pc = v == "1"; else if (k == "LootVariety") PortLoot.Variety = v == "1"; else if (k == "EliteEnemies") PortLoot.Elites = v == "1"; else if (k == "QuickLoot") PortLoot.Quick = v == "1"; else if (k == "Respawn") PortHunt.Respawn = v == "1";
+                    else if (k == "Language") PortLang.Id = v.ToLower() != "en"; else if (k == "PcHud") PortHud.Pc = v == "1"; else if (k == "LootVariety") PortLoot.Variety = v == "1"; else if (k == "EliteEnemies") PortLoot.Elites = v == "1"; else if (k == "QuickLoot") PortLoot.Quick = v == "1"; else if (k == "Respawn") PortHunt.Respawn = v == "1"; else if (k == "Minimap") PortMap.Size = Mathf.Clamp(int.Parse(v), 0, 2); else if (k == "MinimapRange") PortMap.Range = Mathf.Clamp(int.Parse(v), 0, 2); else if (k == "QuestGuide") PortMap.Guide = v == "1"; else if (k == "QuestMarker") PortMap.Marker = v == "1";
                     else if (k == "ControllerSensitivity") PortPad.Sens = Mathf.Clamp(float.Parse(v, ci), 0.3f, 3f);
                 }
                 catch (Exception e) { Debug.LogWarning("Aralon.ini, baris diabaikan: " + raw + " (" + e.Message + ")"); }
@@ -349,7 +349,7 @@ public static class PortWin
         System.Globalization.CultureInfo ci = System.Globalization.CultureInfo.InvariantCulture; List<string> o = new List<string>();
         o.Add("; Aralon settings. Key names: UnityEngine.KeyCode (W, Alpha1, Space, F5, Mouse2, ...)"); o.Add("[Settings]");
         o.Add("Width=" + W); o.Add("Height=" + H); o.Add("Display=" + Mode); o.Add("Controller=" + (PortPad.Enabled ? 1 : 0)); o.Add("Rumble=" + (PortPad.Rumble ? 1 : 0)); o.Add("ControllerSensitivity=" + PortPad.Sens.ToString("0.00", ci)); o.Add("VSync=" + (VSync ? 1 : 0)); o.Add("AntiAliasing=" + AA); o.Add("TouchPad=" + (TouchPad ? 1 : 0)); o.Add("BigHud=" + (BigHud ? 1 : 0));
-        o.Add("MouseLook=" + (MouseLook ? 1 : 0)); o.Add("Volume=" + Volume.ToString("0.00", ci)); o.Add("Sensitivity=" + Sens.ToString("0.00", ci)); o.Add("GuiScale=" + Gui.ToString("0.00", ci)); o.Add("Brightness=" + Bright.ToString("0.00", ci)); o.Add("Zoom=" + Zoom.ToString("0.00", ci)); o.Add("ViewDistance=" + PortScene.View.ToString("0.00", ci)); o.Add("FieldOfView=" + PortScene.Fov.ToString("0", ci)); o.Add("FpsLimit=" + PortScene.Cap); o.Add("Language=" + (PortLang.Id ? "id" : "en")); o.Add("PcHud=" + (PortHud.Pc ? 1 : 0)); o.Add("LootVariety=" + (PortLoot.Variety ? 1 : 0)); o.Add("EliteEnemies=" + (PortLoot.Elites ? 1 : 0)); o.Add("QuickLoot=" + (PortLoot.Quick ? 1 : 0)); o.Add("Respawn=" + (PortHunt.Respawn ? 1 : 0)); o.Add("[Keys]");
+        o.Add("MouseLook=" + (MouseLook ? 1 : 0)); o.Add("Volume=" + Volume.ToString("0.00", ci)); o.Add("Sensitivity=" + Sens.ToString("0.00", ci)); o.Add("GuiScale=" + Gui.ToString("0.00", ci)); o.Add("Brightness=" + Bright.ToString("0.00", ci)); o.Add("Zoom=" + Zoom.ToString("0.00", ci)); o.Add("ViewDistance=" + PortScene.View.ToString("0.00", ci)); o.Add("FieldOfView=" + PortScene.Fov.ToString("0", ci)); o.Add("FpsLimit=" + PortScene.Cap); o.Add("Language=" + (PortLang.Id ? "id" : "en")); o.Add("PcHud=" + (PortHud.Pc ? 1 : 0)); o.Add("LootVariety=" + (PortLoot.Variety ? 1 : 0)); o.Add("EliteEnemies=" + (PortLoot.Elites ? 1 : 0)); o.Add("QuickLoot=" + (PortLoot.Quick ? 1 : 0)); o.Add("Respawn=" + (PortHunt.Respawn ? 1 : 0)); o.Add("Minimap=" + PortMap.Size); o.Add("MinimapRange=" + PortMap.Range); o.Add("QuestGuide=" + (PortMap.Guide ? 1 : 0)); o.Add("QuestMarker=" + (PortMap.Marker ? 1 : 0)); o.Add("[Keys]");
         for (int i = 0; i < Act.Length; i++) o.Add(Act[i] + "=" + Key[i]);
         try { File.WriteAllLines(Ini, o.ToArray()); } catch (Exception e) { Debug.LogWarning("Aralon.ini gagal ditulis: " + e.Message); }
     }
@@ -391,6 +391,7 @@ public class PortMenu : MonoBehaviour
         else { PortDisplay.Restore(); Screen.SetResolution(w, h, PortWin.Mode == 1); yield return null; yield return null; yield return null; }
         if ((Screen.width != ow || Screen.height != oh) && Application.loadedLevelName == "MainMenu") Application.LoadLevel("MainMenu");    // GuiMgr menghitung layout saat scene dimuat
     }
+    void OnLevelWasLoaded(int n) { PortLang.Scene(); }
     static string toast = ""; static float toastEnd; public static void Toast(string t) { toast = t; toastEnd = Time.realtimeSinceStartup + 2.5f; }
     System.Collections.IEnumerator Reload() { yield return null; yield return null; Application.LoadLevel("MainMenu"); }
     // Kontroler di panel: B = tutup, LB/RB = tab. Di LateUpdate supaya B yang sama tidak ikut dibaca game sebagai Kembali.
@@ -404,7 +405,7 @@ public class PortMenu : MonoBehaviour
     void Toggle() { Open = !Open; Guide = false; if (!Open && Book) { Book = false; PortBook.OnClose(); } bind = -1; note = ""; if (Open) { oldScale = Time.timeScale; Time.timeScale = 0; } else { Time.timeScale = oldScale; PortWin.Save(); } }
     void Update()
     {
-        PortWin.UpdateCursor(); PortPad.Tick(); Quality(); PortScene.Tick(); PortBuild.Tick(); PortLoot.Tick(); PortHunt.Tick(); PortHud.Tick();
+        PortWin.UpdateCursor(); PortPad.Tick(); Quality(); PortScene.Tick(); PortBuild.Tick(); PortLoot.Tick(); PortHunt.Tick(); PortHud.Tick(); PortMap.Tick();
         if (AudioListener.volume != PortWin.Volume) AudioListener.volume = PortWin.Volume;
         PortScene.Frame(PortWin.VSync);
         int aaNow = PortWin.Fx ? 0 : PortWin.AA;   // MSAA mematikan akses depth untuk SSAO; AralonLight.fx punya AA sendiri
@@ -447,7 +448,7 @@ public class PortMenu : MonoBehaviour
             }
             GUI.depth = -1000; GUI.DrawTexture(new Rect(0, 0, 3, 3), code); GUI.DrawTexture(new Rect(3, 0, 3, 3), code2);
         }
-        PortHud.Draw();
+        PortHud.Draw(); PortMap.Draw();
         float k = Screen.height / 720f; GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(k, k, 1)); float sw = Screen.width / k; GUI.depth = -1000;
         if (!PortSkin.Begin()) return; PortSkin.On = true;
         if (Asking) { AskBox(sw); return; }
@@ -492,19 +493,19 @@ public class PortMenu : MonoBehaviour
     void SoundPage(float x, float y, bool menu)
     {
         float y0 = y; y = Slide(x, y, L("Master volume: ", "Volume utama: ") + Mathf.RoundToInt(PortWin.Volume * 100) + "%", ref PortWin.Volume, 0f, 1f, 0f);
-        PortSkin.Note(x, y - 4, CW, L("Texture, terrain and music options are in the game's own Options menu.", "Pilihan tekstur, medan, dan musik ada di menu Options milik game.")); y += 50;
+        PortSkin.Note(x, y - 4, CW, L("Texture, terrain and music options are in the game's own Options menu.", "Pilihan tekstur, medan, dan musik ada di menu Pengaturan milik game.")); y += 50;
         PortWin.MouseLook = PortSkin.Toggle(x, y, CW, PortWin.MouseLook, L("Mouse look", "Mouse menggerakkan kamera")); y = PortSkin.Note(x + 27, y + 21, CW - 27, L("When off, hold the right mouse button to turn.", "Bila mati, tahan klik kanan untuk menoleh.")) + 16;
         y = Slide(x, y, L("Mouse sensitivity: ", "Kepekaan mouse: ") + PortWin.Sens.ToString("0.0"), ref PortWin.Sens, 0.2f, 4f, 0f);
         x += X2; y = y0; string[] t = { L("Mouse", "Mouse"), L("Look around", "Menoleh"), L("Wheel", "Roda"), "Zoom", L("Left click", "Klik kiri"), L("Target, attack", "Sasar, serang"), L("Right click", "Klik kanan"), L("In bags: equip, read, take", "Di tas: pakai, baca, ambil"), L("Middle click", "Klik tengah"), L("Walk there", "Jalan ke sana"), PortWin.KeyName(PortWin.Key[26]), L("Show the cursor", "Munculkan kursor") };
         y = Table(x, y, 130, t) + 20; PortSkin.Label(x, y, L("Stuck in the scenery?", "Terjebak di medan?")); y = PortSkin.Note(x, y + 22, CW, L("Moves you back along your own path. Press again to go further.", "Memundurkanmu lewat jejakmu sendiri. Tekan lagi untuk mundur lebih jauh.")) + 14;
-        PortSkin.On = !menu; if (PortSkin.Button(new Rect(x, y - 10, 200, 34), "Unstick (" + PortWin.KeyName(PortWin.Key[30]) + ")")) { Toggle(); PortScene.Unstick(); } PortSkin.On = true;
+        PortSkin.On = !menu; if (PortSkin.Button(new Rect(x, y - 10, 200, 34), L("Unstick (", "Lepaskan (") + PortWin.KeyName(PortWin.Key[30]) + ")")) { Toggle(); PortScene.Unstick(); } PortSkin.On = true;
     }
     static float Table(float x, float y, float w, string[] t) { for (int i = 0; i < t.Length; i += 2) { PortSkin.Text(PortSkin.M, x, y, t[i], PortSkin.Gold, 1f); PortSkin.Label(x + w, y, t[i + 1]); y += 25; } return y; }
-    static readonly string[] ActId = { "Maju", "Mundur", "Kiri", "Kanan", "Kamera naik", "Kamera turun", "Kamera kiri", "Kamera kanan", "Panjat naik", "Panjat turun", "Aksi", "Sasaran berikut", "Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Halaman slot", "Tas", "Status", "Keahlian", "Tugas", "Peta", "Kerajinan", "Menu game", "Setelan PC", "Munculkan kursor", "Simpan cepat", "Muat cepat", "Tangkis", "Lepas dari jebakan", "Buku Petualang" };
-    static readonly string[] ActEn = { "Forward", "Backward", "Left", "Right", "Camera up", "Camera down", "Camera left", "Camera right", "Climb up", "Climb down", "Interact", "Next target", "Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Next slot page", "Inventory", "Stats", "Skills", "Quests", "Map", "Craft", "Game menu", "PC settings", "Show cursor", "Quick save", "Quick load", "Defend", "Unstick", "Adventurer's Book" };
+    static readonly string[] ActId = { "Maju", "Mundur", "Kiri", "Kanan", "Kamera naik", "Kamera turun", "Kamera kiri", "Kamera kanan", "Panjat naik", "Panjat turun", "Aksi", "Sasaran berikut", "Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Halaman slot", "Tas", "Status", "Keahlian", "Tugas", "Peta", "Kerajinan", "Menu game", "Setelan PC", "Munculkan kursor", "Simpan cepat", "Muat cepat", "Tangkis", "Lepas dari jebakan", "Buku Petualang", "Minimap", "Ganti tugas" };
+    static readonly string[] ActEn = { "Forward", "Backward", "Left", "Right", "Camera up", "Camera down", "Camera left", "Camera right", "Climb up", "Climb down", "Interact", "Next target", "Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Next slot page", "Inventory", "Stats", "Skills", "Quests", "Map", "Craft", "Game menu", "PC settings", "Show cursor", "Quick save", "Quick load", "Defend", "Unstick", "Adventurer's Book", "Minimap", "Switch quest" };
     void KeyPage(float x, float y)
     {
-        for (int i = 0; i < PortWin.Act.Length; i++) { float px = x + i / 16 * X2, py = y + i % 16 * 28.5f; PortSkin.Label(px, py, L(ActEn[i], ActId[i])); if (PortSkin.Button(new Rect(px + 190, py - 13.5f, 180, 27), bind == i ? L("press a key", "tekan tombol") : PortWin.KeyName(PortWin.Key[i]), bind == i)) { bind = i; note = L("Press the new key now.", "Tekan tombol barunya sekarang."); } }
+        for (int i = 0; i < PortWin.Act.Length; i++) { float px = x + i / 17 * X2, py = y + i % 17 * 27f; PortSkin.Label(px, py, L(ActEn[i], ActId[i])); if (PortSkin.Button(new Rect(px + 190, py - 13f, 180, 26), bind == i ? L("press a key", "tekan tombol") : PortWin.KeyName(PortWin.Key[i]), bind == i)) { bind = i; note = L("Press the new key now.", "Tekan tombol barunya sekarang."); } }
     }
     void PadPage(float x, float y)
     {
@@ -518,11 +519,15 @@ public class PortMenu : MonoBehaviour
     void GamePage(float x, float y)
     {
         float y0 = y; PortSkin.Label(x, y, L("Language", "Bahasa")); int l = PortSkin.Tabs(new Rect(x + 120, y - 16, CW - 120, 32), PortLang.Id ? 1 : 0, new string[] { "English", "Indonesia" }); if ((l == 1) != PortLang.Id) { PortLang.Id = l == 1; note = L("Language is fully applied after restarting the game.", "Bahasa berlaku penuh setelah game dibuka ulang."); }
-        y = PortSkin.Note(x, y + 30, CW, L("Indonesian is a trial: one quest (Hans Longstride) and the main interface.", "Bahasa Indonesia masih percobaan: satu tugas (Hans Longstride) dan antarmuka utama.")) + 18;
+        y = PortSkin.Note(x, y + 30, CW, L("Indonesian covers dialogue, quests, items, skills and menus. Names of people and most places stay as they are.", "Bahasa Indonesia mencakup dialog, tugas, benda, keahlian, dan menu. Nama orang dan sebagian besar tempat tetap.")) + 18;
         PortHud.Pc = PortSkin.Toggle(x, y, CW, PortHud.Pc, L("PC HUD: key prompts, slot keys, tooltips", "HUD PC: petunjuk tombol, nomor slot, rincian")); y += 30; PortWin.TouchPad = PortSkin.Toggle(x, y, CW, PortWin.TouchPad, L("Show touch buttons", "Tampilkan tombol sentuh")); PortSkin.Note(x + 27, y + 21, CW - 27, L("Applies in the next area.", "Berlaku di area berikutnya.")); y += 66; PortSkin.Label(x, y, L("Adventurer's Book", "Buku Petualang")); y = PortSkin.Note(x, y + 22, CW, L("Paths, mastery, workshop and hunting contracts. Controller: click the left stick.", "Jalur, penguasaan, bengkel, dan kontrak berburu. Kontroler: tekan stik kiri.")) + 10; PortSkin.On = PortBook.Can; if (PortSkin.Button(new Rect(x, y - 8, 240, 34), L("Open the book (", "Buka buku (") + PortWin.KeyName(PortWin.Key[31]) + ")")) { Toggle(); ToggleBook(); } PortSkin.On = true; if (PortSkin.Button(new Rect(x + 250, y - 8, 130, 34), L("Guide", "Panduan"))) ShowGuide();
         x += X2; y = y0; PortLoot.Quick = PortSkin.Toggle(x, y, CW, PortLoot.Quick, L("Quick loot", "Ambil cepat")); y = PortSkin.Note(x + 27, y + 21, CW - 27, L("Takes everything without opening the loot window.", "Mengambil semuanya tanpa membuka jendela jarahan.")) + 14;
         PortLoot.Variety = PortSkin.Toggle(x, y, CW, PortLoot.Variety, L("Loot variety", "Jarahan beragam")); y = PortSkin.Note(x + 27, y + 21, CW - 27, L("Magic items, a few extra drops, and hunting streaks. Magic items you own keep working when this is off.", "Benda ajaib, sedikit jarahan tambahan, dan perburuan beruntun. Benda ajaib milikmu tetap berfungsi bila ini dimatikan.")) + 14;
-        PortLoot.Elites = PortSkin.Toggle(x, y, CW, PortLoot.Elites, L("Elite enemies", "Musuh elite")); PortSkin.Note(x + 27, y + 21, CW - 27, L("Some enemies are tougher and give more experience.", "Sebagian musuh lebih tangguh dan memberi pengalaman lebih banyak."));
+        PortLoot.Elites = PortSkin.Toggle(x, y, CW, PortLoot.Elites, L("Elite enemies", "Musuh elite")); PortSkin.Note(x + 27, y + 21, CW - 27, L("Some enemies are tougher and give more experience.", "Sebagian musuh lebih tangguh dan memberi pengalaman lebih banyak.")); y += 74;
+        PortSkin.Label(x, y, "Minimap (" + PortWin.KeyName(PortWin.Key[32]) + ")"); PortMap.Size = PortSkin.Tabs(new Rect(x + 130, y - 15, CW - 130, 30), PortMap.Size, new string[] { L("Off", "Mati"), L("Small", "Kecil"), L("Large", "Besar") }); y += 36;
+        PortSkin.Label(x, y, L("Map range", "Jangkauan")); PortMap.Range = PortSkin.Tabs(new Rect(x + 130, y - 15, CW - 130, 30), PortMap.Range, new string[] { L("Near", "Dekat"), L("Medium", "Sedang"), L("Far", "Jauh") }); y += 34;
+PortMap.Guide = PortSkin.Toggle(x, y, CW, PortMap.Guide, L("Quest navigator", "Navigator tugas")); y = PortSkin.Note(x + 27, y + 21, CW - 27, L("Gold ring: where to go next. Red dots: quest enemies. ", "Cincin emas: tujuan berikutnya. Titik merah: musuh tugas. ") + PortWin.KeyName(PortWin.Key[33]) + L(" switches quests. The map screen shows the full route.", " untuk ganti tugas. Layar Peta memuat rute lengkapnya.")) + 12;
+        PortSkin.On = PortMap.Guide; PortMap.Marker = PortSkin.Toggle(x, y, CW, PortMap.Marker, L("Show the marker in the world", "Tampilkan penanda di layar")); PortSkin.On = true;
     }
     void Bind(KeyCode c)
     {

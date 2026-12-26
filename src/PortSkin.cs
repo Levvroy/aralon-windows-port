@@ -36,6 +36,12 @@ public static class PortSkin
     public static void Plate(Rect r, float k, float alpha) { Tinted(new Color(1, 1, 1, alpha), delegate { Slice(r, gui, PlateR, 9, k); }); }      // latar pesan game (GuiOverlayMessage)
     public static void Key(Rect r, float k) { Slice(r, gui, BtnS, 11, k); }                                                                       // tombol kecil game
     public static void Popup(Rect r, float k) { Slice(r, bg, PopupR, 9, k); }                                                                     // latar rincian benda
+    public static void Frame(Rect r, float k)      // hanya bingkai Popup, tengahnya kosong
+    {
+        if (!Paint) return; float b = 9, e = b * k; Rect s = PopupR; float mx = s.width - 2 * b, my = s.height - 2 * b, w = r.width - 2 * e, h = r.height - 2 * e;
+        Part(new Rect(r.x, r.y, e, e), bg, s.x, s.y, b, b); Part(new Rect(r.x + e, r.y, w, e), bg, s.x + b, s.y, mx, b); Part(new Rect(r.xMax - e, r.y, e, e), bg, s.xMax - b, s.y, b, b); Part(new Rect(r.x, r.y + e, e, h), bg, s.x, s.y + b, b, my);
+        Part(new Rect(r.xMax - e, r.y + e, e, h), bg, s.xMax - b, s.y + b, b, my); Part(new Rect(r.x, r.yMax - e, e, e), bg, s.x, s.yMax - b, b, b); Part(new Rect(r.x + e, r.yMax - e, w, e), bg, s.x + b, s.yMax - b, mx, b); Part(new Rect(r.xMax - e, r.yMax - e, e, e), bg, s.xMax - b, s.yMax - b, b, b);
+    }
     public static void Icon(Rect r, int id) { if (Paint) Part(r, gui, id % 20 * 50, id / 20 * 50, 50, 50); }
     public static void SlotFrame(Rect r, Color c) { Tinted(c, delegate { Icon(r, 146); }); }                                                      // bingkai perak yang dipakai game saat slot ditekan
     public static void Dot(Rect r, float alpha) { Tinted(new Color(1, 1, 1, alpha), delegate { if (Paint) Part(r, gui, DiscR.x, DiscR.y, 50, 50); }); }
