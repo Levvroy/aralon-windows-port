@@ -20,7 +20,9 @@ You need your own copy of the game. There are no game files in this repository a
 - Optional screen-space lighting through ReShade
 - Magic items, elite enemies, 15 class paths, mastery, a workshop, hunting contracts, and threat levels
 - An in-game guide to the five classes, their skills, and the combat formulas
-- English, with a trial Indonesian translation
+- A minimap built from the game's own maps
+- A quest navigator: enemy positions, the route across areas, and what is needed on the way, for every quest that can be started
+- English and Indonesian. The full Indonesian text is a translation of the game script, so this repository only carries a short sample
 
 The gameplay additions change the balance of the original. Loot variety and elites can be turned off, and the threat level starts at 0.
 

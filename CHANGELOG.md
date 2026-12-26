@@ -4,6 +4,10 @@ Development stages, newest first. There are no public releases, because a build 
 
 ## 2026-12-26
 
+- **Quest navigator** (T switches quests): next step, enemies, doors, full route, locked doors and their keys, ingredients, time of day, and dragon flights for every quest that can be started, on the minimap, in the world, and on the map screen
+- **Minimap** (N): original map art outdoors, a live top view indoors, doors, quest givers, and a ring that leads to the current quest across areas
+- **Indonesian** now covers all game data, interface text, area names, and text inside pictures
+- Test copies no longer share save files with the build being played
 - README with banner, recordings, and a pipeline diagram
 - In-game guide: five roles, skill trees, fight steps, level plans, role comparison, combat formulas, glossary
 - Credit button in the main menu, exe details, and a player README

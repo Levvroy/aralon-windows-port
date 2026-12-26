@@ -39,7 +39,9 @@ Other versions stop at the patch step, because the assembly hash will not match.
    .venv/Scripts/python tools/reshade.py path/to/ReShade_Setup_6.9.1.exe
    ```
 
-5. **Build.**
+5. **Translate the text inside pictures (optional).** Put `Bitter.ttf` (variable font, OFL, from Google Fonts) in `game/lang/`. The build then redraws tab icons, combat words, and map names in Indonesian from your own game files.
+
+6. **Build.**
 
    ```bash
    bash build.sh

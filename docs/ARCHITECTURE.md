@@ -39,7 +39,9 @@ The added code lives in its own assembly. The game's assembly only gets short ca
 | `PortBook.cs` | the Adventurer's Book panel |
 | `PortCodex.cs` | the in-game guide: pages, skill numbers from the game data, level plan rules |
 | `PortCodexData.cs` | guide text in English and Indonesian |
-| `PortLang.cs` | translation from a text file |
+| `PortLang.cs` | translation from a text file: game data, `ui/` texts, `fmt/` patterns, pictures in `Lang/tex` |
+| `PortMap.cs` | minimap, marker in the world, and quest directions on the map screen |
+| `PortNav.cs`, `PortMapData.cs` | quest navigator: finds the next step and the route; the data file lists doors, NPCs, and chests per area |
 | `PortShim.cs` | replacements for missing mobile types |
 | `PortInfo.cs` | author name and link |
 
