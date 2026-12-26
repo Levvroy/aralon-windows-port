@@ -49,7 +49,7 @@ public static class PortBuild
         string v = N(n.v); bool d = PortLang.Id;
         switch (n.p)
         {
-            case P.Stat: string a = n.att == Str ? "Strength" : n.att == Agi ? "Agility" : n.att == End ? "Endurance" : n.att == Int ? "Intellect" : n.att == Spi ? "Spirit" : n.att == Crit ? d ? "% peluang kritis" : "% critical chance" : n.att == Block ? d ? "% peluang blok" : "% block chance" : n.att == Parry ? d ? "% peluang tangkis" : "% parry chance" : d ? "% tahan racun" : "% nature resist"; return "+" + v + (a[0] == '%' ? "" : " ") + a;
+            case P.Stat: string a = n.att == Str ? PortLang.T("Strength") : n.att == Agi ? PortLang.T("Agility") : n.att == End ? PortLang.T("Endurance") : n.att == Int ? PortLang.T("Intellect") : n.att == Spi ? PortLang.T("Spirit") : n.att == Crit ? d ? "% peluang kritis" : "% critical chance" : n.att == Block ? d ? "% peluang blok" : "% block chance" : n.att == Parry ? d ? "% peluang tangkis" : "% parry chance" : d ? "% tahan racun" : "% nature resist"; return "+" + v + (a[0] == '%' ? "" : " ") + a;
             case P.Hp: return d ? "+" + v + "% nyawa" : "+" + v + "% health";
             case P.Mana: return d ? "+" + v + "% energi" : "+" + v + "% energy";
             case P.Dmg: return d ? "+" + v + "% semua kerusakan" : "+" + v + "% all damage";

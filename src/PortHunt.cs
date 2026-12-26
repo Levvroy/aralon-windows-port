@@ -100,7 +100,7 @@ public static class PortHunt
     public static bool Swap(int i) { ActorPlayer p = StateMgr.instance.player; if (!PortBuild.Pay(p, SwapCost(p))) return false; Write(i, Roll(p, i)); return true; }
     public static string Title(Hunt h)
     {
-        bool d = PortLang.Id; if (h.type == 'k') { Npc n = StateMgr.instance.gameData.getNpc(h.id); return (d ? "Buru " : "Hunt ") + h.need + " " + (n != null ? n.name : h.id); }
+        bool d = PortLang.Id; if (h.type == 'k') { Npc n = StateMgr.instance.gameData.getNpc(h.id); return (d ? "Buru " : "Hunt ") + h.need + " " + (n != null ? PortLang.T(n.name) : h.id); }
         if (h.type == 'e') return d ? "Kalahkan " + h.need + " musuh elite" : "Defeat " + h.need + " elite enemies"; if (h.type == 's') return d ? "Capai bunuhan beruntun " + h.need : "Reach a streak of " + h.need; return d ? "Kalahkan " + h.need + " musuh sepadan" : "Defeat " + h.need + " worthy foes";
     }
     public static string Hint(Hunt h)
@@ -114,7 +114,7 @@ public static class PortHunt
         int t = ThreatOf(n), was; if (t > 0) { n.inventory.gold = Mathf.RoundToInt(n.inventory.gold * (1f + 0.1f * t)); if (wasLevel.TryGetValue(n, out was) && n.level > was) n.inventory.gold += (n.level - was) * 2; }
         if (PortBuild.Fortune > 0) n.inventory.gold += Mathf.RoundToInt(n.inventory.gold * PortBuild.Fortune * PortBuild.FortunePer / 100f);
         int es = boss ? 3 : el && UnityEngine.Random.value < 0.4f ? 1 : 0; if (es > 0) { PortForge.Essence += es; PortHud.Feed("+" + es + PortLang.P(" essence", " esensi"), PortLoot.Col[3], PortForge.IconEssence); }
-        int k = PortBuild.KillsOf(p, n.npc.id); int r = PortBuild.BeastRank(k); if (r > 0 && PortBuild.BeastRank(k - 1) < r) PortHud.Feed(PortLang.P("Bestiary: ", "Bestiari: ") + n.npc.name + " " + new string('I', r) + "  +" + PortBuild.BeastBonus(r) + PortLang.P("% damage", "% kerusakan"), PortSkin.Gold);
+        int k = PortBuild.KillsOf(p, n.npc.id); int r = PortBuild.BeastRank(k); if (r > 0 && PortBuild.BeastRank(k - 1) < r) PortHud.Feed(PortLang.P("Bestiary: ", "Bestiari: ") + PortLang.T(n.npc.name) + " " + new string('I', r) + "  +" + PortBuild.BeastBonus(r) + PortLang.P("% damage", "% kerusakan"), PortSkin.Gold);
         for (int i = 0; i < 3; i++)
         {
             Hunt h = Read(i); if (h == null) continue; int before = h.have; Npc want = h.type == 'k' ? p.gameData.getNpc(h.id) : null;

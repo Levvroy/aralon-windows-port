@@ -58,7 +58,7 @@ public static class PortBook
         if (PortBuild.MSpent() > 0) { int c = 40 * p.level; PortSkin.On = p.inventory.gold >= c; if (Sure(30, new Rect(x, y - 8, 370, 32), L("Return all points: ", "Kembalikan semua poin: ") + c + L(" gold", " emas")) && PortBuild.Pay(p, c)) foreach (string k in PortBuild.MKey) PortBuild.Set(k, 0); PortSkin.On = true; }
         x += 420f; y = y0; T(x, y, L("Bestiary", "Bestiari"), PortSkin.Gold); y = PortSkin.Note(x, y + 24, 380, L("10, 30 and 80 kills of one kind give +1%, +2% and +4% damage against it.", "10, 30, dan 80 bunuhan satu jenis memberi +1%, +2%, dan +4% kerusakan terhadapnya.")) + 8;
         List<KeyValuePair<int, Npc>> l = Beasts(p); if (l.Count == 0) PortSkin.Label(x, y, L("Nothing hunted yet.", "Belum ada buruan.")); int per = 14; page = Mathf.Clamp(page, 0, Mathf.Max(0, (l.Count - 1) / per));
-        for (int i = page * per; i < Mathf.Min(l.Count, page * per + per); i++) { int k = l[i].Key, r = PortBuild.BeastRank(k), nx = PortBuild.BeastNext(k); T(x, y, l[i].Value.name, r > 0 ? Color.white : Dim); T(x + 220, y, k + (nx > 0 ? " / " + nx : ""), Dim); if (r > 0) T(x + 315, y, "+" + PortBuild.BeastBonus(r) + "%", Green); y += 23; }
+        for (int i = page * per; i < Mathf.Min(l.Count, page * per + per); i++) { int k = l[i].Key, r = PortBuild.BeastRank(k), nx = PortBuild.BeastNext(k); T(x, y, PortLang.T(l[i].Value.name), r > 0 ? Color.white : Dim); T(x + 220, y, k + (nx > 0 ? " / " + nx : ""), Dim); if (r > 0) T(x + 315, y, "+" + PortBuild.BeastBonus(r) + "%", Green); y += 23; }
         if (l.Count > per) { if (PortSkin.Button(new Rect(x, y0 + 408, 90, 30), "<")) page--; if (PortSkin.Button(new Rect(x + 100, y0 + 408, 90, 30), ">")) page++; }
     }
     static int page; static List<KeyValuePair<int, Npc>> beasts = new List<KeyValuePair<int, Npc>>(); static float beastAt = -9f;
@@ -106,7 +106,7 @@ public static class PortBook
     static void Runes(ActorPlayer p, float x, float y, float w, Item i, Item n)
     {
         int have = PortForge.Same(i).Count; PortForge.Cost c = PortForge.FuseCost(i); y = Para(x, y, w, PortForge.PropsText(i), Color.white) + 10; T(x, y, L("In your bags: ", "Di tasmu: ") + have + " / 3", have >= 3 ? Green : Red); y += 20; PortSkin.On = have >= 3 && c.Ok(p); if (Sure(43, new Rect(x, y, w, 34), L("Fuse three into ", "Gabung tiga menjadi ") + n.name) && PortForge.Fuse(i)) Say(n.name + "!"); PortSkin.On = true; y += 48;
-        T(x, y, c.Text, c.Ok(p) ? PortSkin.Soft : Red); y = PortSkin.Note(x, y + 24, w, L("Becomes: ", "Menjadi: ") + PortForge.PropsText(n)); PortSkin.Note(x, y + 10, w, L("To use a rune, open your bags, pick the rune and choose Apply.", "Untuk memasang rune, buka tas, pilih rune itu, lalu tekan Apply."));
+        T(x, y, c.Text, c.Ok(p) ? PortSkin.Soft : Red); y = PortSkin.Note(x, y + 24, w, L("Becomes: ", "Menjadi: ") + PortForge.PropsText(n)); PortSkin.Note(x, y + 10, w, L("To use a rune, open your bags, pick the rune and choose Apply.", "Untuk memasang rune, buka tas, pilih rune itu, lalu tekan Terapkan."));
     }
 
     // ---- perburuan ----

@@ -42,9 +42,11 @@ public static class PortHud
         if (ui != null && PortWin.Hud && !PortMenu.Open) { if (Pc) { Prompt(s, ui); Slots(ui); } Streak(); }
         if (!s.cutSceneActive && !PortMenu.Open) DrawFeed(); if (ui != null && s.isPaused && !s.cutSceneActive && !PortMenu.Open && !GuiMgr.instance.isModalActive) Bags(ui); GUI.matrix = m;
     }
+    // "Masuk ke Rumah", tetapi "Lewati Gerbang Utara" dan cukup "Keluar ke Halaman".
+    static string Way(string n) { if (n.StartsWith("Keluar")) return ""; foreach (string k in new string[] { "Pintu", "Gerbang", "Jalan ", "Celah", "Terowongan", "Jurang" }) if (n.StartsWith(k)) return "Lewati "; return "Masuk ke "; }
     static void Prompt(StateMgr s, GuiOverlayGame ui)
     {
-        ActorPlayer p = s.player; List<string> l = new List<string>(); bool pad = PortPad.Active; string use = pad ? "A" : K(10); int a = ui.elemDefaultAction != null && ui.elemDefaultAction.playerAction != null ? ui.elemDefaultAction.playerAction.actionType : 0; TargetInfo t = p.targetInfo; string n = t != null && t.targetName != null ? t.targetName : "";
+        ActorPlayer p = s.player; List<string> l = new List<string>(); bool pad = PortPad.Active; string use = pad ? "A" : K(10); int a = ui.elemDefaultAction != null && ui.elemDefaultAction.playerAction != null ? ui.elemDefaultAction.playerAction.actionType : 0; TargetInfo t = p.targetInfo; string n = t != null && t.targetName != null ? PortLang.T(t.targetName) : "";
         if (p.isDead) return; bool id = PortLang.Id;
         if (a == PlayerAction.PLAYER_ACTION_DISMOUNT) { l.Add(use); l.Add(id ? "Turun" : "Dismount"); }
         else if (a == PlayerAction.PLAYER_ACTION_TALK) { l.Add(use); l.Add((id ? "Bicara dengan " : "Talk to ") + n); }
@@ -52,7 +54,7 @@ public static class PortHud
         else if (a == PlayerAction.PLAYER_ACTION_ATTACK) { l.Add(pad ? "RT" : id ? "Klik kiri" : "Left click"); l.Add(id ? "Serang" : "Attack"); l.Add(pad ? "LT" : K(29)); l.Add(id ? "Tangkis" : "Block"); }
         else if (a == PlayerAction.PLAYER_ACTION_ACTIVATE && t != null)
         {
-            string v = t.isLootableChest() ? id ? "Periksa " : "Search " : t.isZoneEntrance() ? id ? "Masuk ke " : "Enter " : t.isRidable() ? id ? "Tunggangi " : "Ride " : t.fishingSpot != null ? id ? "Memancing" : "Fish" : id ? "Gunakan " : "Use "; l.Add(use); l.Add(t.fishingSpot != null ? v : v + n + (t.isLocked() ? id ? " (terkunci)" : " (locked)" : ""));
+            string v = t.isLootableChest() ? id ? "Periksa " : "Search " : t.isZoneEntrance() ? id ? "Masuk ke " : "Enter " : t.isRidable() ? id ? "Tunggangi " : "Ride " : t.fishingSpot != null ? id ? "Memancing" : "Fish" : id ? "Gunakan " : "Use "; l.Add(use); if (id && t.isZoneEntrance()) v = Way(n); l.Add(t.fishingSpot != null ? v : v + n + (t.isLocked() ? id ? " (terkunci)" : " (locked)" : ""));
         }
         if (ui.elemAscend != null && !ui.elemAscend.hidden) { l.Add(pad ? "D-pad" : K(8) + "/" + K(9)); l.Add(id ? "Naik/turun" : "Up/down"); }
         if (l.Count == 0) return; float pd = 7f * U, h = 26f * U, w = pd * 2, gap = 6f * U; float[] q = new float[l.Count]; for (int i = 0; i < l.Count; i++) { q[i] = W(st, l[i]); if (i % 2 == 0) q[i] = Mathf.Max(q[i] + pd * 2.4f, h * 1.1f); w += q[i] + (i == l.Count - 1 ? 0 : i % 2 == 0 ? gap : gap * 2.5f); }

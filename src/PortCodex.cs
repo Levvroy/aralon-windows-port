@@ -75,7 +75,7 @@ public static class PortCodex
     {
         string t = a.getTextDesc(rank); int cut = t.IndexOf("*Req"); if (cut >= 0) t = t.Substring(0, cut);
         List<string> n = new List<string>(); foreach (Match m in number.Matches(t)) n.Add(m.Value);
-        string f = Family(a.name); Effect e;
+        string f = Family(PortLang.En(a)); Effect e;
         if (f == "Fury" || f == "Berserk")          // Fury asli menukar angka Strength dan pertahanan
         {
             n.Clear(); n.Add("" + EffectOf(a, Effect.EFFECT_INCREASE_ATTRIBUTE, ActorBase.ATT_STRENGTH).minPower * rank); n.Add("" + EffectOf(a, Effect.EFFECT_INCREASE_ATTRIBUTE, ActorBase.ATT_MELEE_POWER_BONUS).minPower * rank); n.Add("" + EffectOf(a, 2, ActorBase.ATT_DEFENSE).minPower * rank);
@@ -86,7 +86,7 @@ public static class PortCodex
     }
     public static string Describe(Ability a, int rank)
     {
-        Txt t; if (!CodexData.Skill.TryGetValue(Family(a.name), out t)) return a.getTextDesc(rank).Replace("\n", " ");
+        Txt t; if (!CodexData.Skill.TryGetValue(Family(PortLang.En(a)), out t)) return a.getTextDesc(rank).Replace("\n", " ");
         try { return string.Format(t.ToString(), Numbers(a, rank)); } catch (FormatException) { return a.getTextDesc(rank).Replace("\n", " "); }
     }
     static AbilityGroup Group(GameDataLoader d, CodexRole r) { CharClass c = d.getCharClass(r.ClassId); return c == null ? null : d.getAbilityGroup((string)c.abilityGroupList[0]); }
@@ -109,7 +109,7 @@ public static class PortCodex
         for (int i = 0; i < CodexData.Roles.Length; i++)
         {
             Rect b = new Rect(x - 6, y - 6 + i * 62, 158, 54); if (PortSkin.Button(b, "", i == Role)) { Role = i; Picked = null; }
-            PortSkin.Icon(new Rect(b.x + 9, b.y + 9, 36, 36), CodexData.Roles[i].Icon); Text(b.x + 54, b.y + 27, CodexData.Roles[i].ClassName, i == Role ? Color.yellow : Color.white);
+            PortSkin.Icon(new Rect(b.x + 9, b.y + 9, 36, 36), CodexData.Roles[i].Icon); Text(b.x + 54, b.y + 27, PortLang.T(CodexData.Roles[i].ClassName), i == Role ? Color.yellow : Color.white);
         }
         ActorPlayer p = Me; if (p != null && p.charClass == Now.ClassId) SmallPara(x, y + 324, 146, L("This is your role. Your ranks are shown in the skill tree.", "Ini role-mu. Tingkat keahlianmu tampil di pohon keahlian."), Green);
         x += 172; CodexRole r = Now;
@@ -181,7 +181,7 @@ public static class PortCodex
             for (int n = 0; n < f.Skills.Length; n++)
             {
                 string id = f.Skills[n].TrimStart('|'); if (SkillIcon(d, new Rect(cx + 34, b.y + 10, 46, 46), id, false)) Jump(id);
-                Ability a = d.getAbility(id); if (a != null) SmallMid(cx + 57, b.y + 70, Family(a.name) == "Poison" ? L("Poison", "Racun") : Family(a.name).Replace("Summon ", ""), Color.white);
+                Ability a = d.getAbility(id); if (a != null) SmallMid(cx + 57, b.y + 70, Family(PortLang.En(a)) == "Poison" ? L("Poison", "Racun") : (PortLang.Id ? PortLang.Short(a) : Family(a.name).Replace("Summon ", "")), Color.white);
                 if (n + 1 < f.Skills.Length) { if (f.Skills[n + 1][0] == '|') SmallMid(cx + 124, b.y + 33, L("or", "atau"), PortSkin.Gold); else PortSkin.Icon(new Rect(cx + 112, b.y + 21, 24, 24), ArrowRight); } cx += 136;
             }
             if (i + 1 < r.Flow.Length) PortSkin.Icon(new Rect(b.x + 422, b.yMax - 9, 24, 24), ArrowDown);
@@ -213,7 +213,7 @@ public static class PortCodex
             Ability a = d.getAbility(s.Id); if (a == null) continue; Rect b = new Rect(x + n % 5 * cw, y + n / 5 * ch, cw - 8, ch - 8); bool done = Rank(s.Id) >= s.To; PortSkin.Plate(b, 0.7f, 0.85f);
             if (SkillIcon(d, new Rect(b.x + 9, b.y + 9, 40, 40), s.Id, false)) Jump(s.Id);
             Text(b.x + 57, b.y + 19, "Lv " + s.Done, done ? Green : PortSkin.Gold); Small(b.x + 57, b.y + 39, a.maxSkill == 1 ? L("learn", "pelajari") : L("rank ", "tingkat ") + s.To, Color.white);
-            string t = a.name.Replace("Summon Fire Elemental", "Fire Elemental").Replace("Summon ", "").Replace("Apply ", ""); SmallMid(b.x + b.width / 2, b.y + 58, t, PortSkin.Soft); n++;
+            string t = PortLang.Id ? PortLang.Short(a) : a.name.Replace("Summon Fire Elemental", "Fire Elemental").Replace("Summon ", "").Replace("Apply ", ""); SmallMid(b.x + b.width / 2, b.y + 58, t, PortSkin.Soft); n++;
         }
     }
     static void Paths(CodexRole r, float x, float y)
@@ -231,7 +231,7 @@ public static class PortCodex
     static void ComparePage(GameDataLoader d, float x, float y)
     {
         const float lw = 220f, cw = 162f, rh = 41f;
-        for (int c = 0; c < CodexData.Roles.Length; c++) { CodexRole r = CodexData.Roles[c]; float cx = x + lw + c * cw; PortSkin.Icon(new Rect(cx, y - 14, 34, 34), r.Icon); Text(cx + 42, y + 3, r.ClassName, PortSkin.Gold); }
+        for (int c = 0; c < CodexData.Roles.Length; c++) { CodexRole r = CodexData.Roles[c]; float cx = x + lw + c * cw; PortSkin.Icon(new Rect(cx, y - 14, 34, 34), r.Icon); Text(cx + 42, y + 3, PortLang.T(r.ClassName), PortSkin.Gold); }
         y += 32; Text(x, y + 6, L("Heaviest armor", "Zirah terberat"), Color.white); string[] ar = { L("Heavy", "Berat"), L("Heavy", "Berat"), L("Medium", "Sedang"), L("Medium", "Sedang"), L("Light", "Ringan") }; for (int c = 0; c < 5; c++) Text(x + lw + c * cw, y + 6, ar[c], Color.white); y += 32;
         for (int i = 0; i < CodexData.TraitName.Length; i++)
         {
@@ -248,8 +248,8 @@ public static class PortCodex
     {
         float top = y; foreach (Txt[] t in CodexData.Combat) { Text(x, y, t[0].ToString(), PortSkin.Gold); y = SmallPara(x, y + 22, 520, t[1].ToString(), Color.white) + 10; }
         x += 565; y = top; const float w = 465f; Rect b = new Rect(x - 12, y - 14, w + 24, 486); PortSkin.Plate(b, 0.8f, 0.85f);
-        Text(x, y + 6, L("Try it: move the sliders", "Coba: geser nilainya"), PortSkin.Gold); y += 38; level = Slide(x, y, "Level", level, 1, 50); y += 31;
-        for (int i = 0; i < 5; i++) { att[i] = Slide(x, y, CodexData.AttName[i], att[i], 10, 60); y += 31; } y += 4; PortSkin.Line(new Rect(x, y - 8, w, 3)); y += 14;
+        Text(x, y + 6, L("Try it: move the sliders", "Coba: geser nilainya"), PortSkin.Gold); y += 38; level = Slide(x, y, L("Level", "Tingkat"), level, 1, 50); y += 31;
+        for (int i = 0; i < 5; i++) { att[i] = Slide(x, y, CodexData.AttName(i), att[i], 10, 60); y += 31; } y += 4; PortSkin.Line(new Rect(x, y - 8, w, 3)); y += 14;
         int lv = (int)level; float hp = 2 * lv * att[2], mp = 2 * lv * att[3], rating = lv * 5 * (1 + 0.05f * (att[0] - 10)), crit = 3 + att[1] * 0.5f, hit = Mathf.Max(15, 90 - att[1]), regen = 2 + att[4] * 0.25f;
         y = Result(x, y, L("Health", "Nyawa"), hp.ToString("0"), att[2] / 60f, PortSkin.Hp); y = Result(x, y, L("Energy", "Energi"), mp.ToString("0"), att[3] / 60f, PortSkin.Energy); y = Result(x, y, L("Attack rating", "Nilai serang"), rating.ToString("0"), (1 + 0.05f * (att[0] - 10)) / 3.5f, PortSkin.Xp);
         y = Result(x, y, L("Critical chance", "Peluang kritis"), Mathf.Floor(crit) + "%", crit / 100f, PortSkin.Xp); y = Result(x, y, L("Enemy hits you", "Kena pukul"), hit.ToString("0") + "%", hit / 100f, PortSkin.Hp); y = Result(x, y, L("Recovery per 2 s", "Pulih per 2 detik"), regen.ToString("0.#") + "%", regen / 20f, PortSkin.Energy);
@@ -264,11 +264,11 @@ public static class PortCodex
         Text(x, y, L("Races: starting attributes", "Ras: atribut awal"), PortSkin.Gold); y += 18;
         for (int i = 0; i < 3; i++)
         {
-            Rect b = new Rect(x + i * 346, y, 338, 154); PortSkin.Plate(b, 0.8f, 0.85f); Text(b.x + 14, b.y + 20, CodexData.RaceName[i], PortSkin.Gold);
-            for (int a = 0; a < 5; a++) { int v = CodexData.RaceAtt[i][a]; float ry = b.y + 45 + a * 21; Text(b.x + 14, ry, CodexData.AttName[a], v > 10 ? Color.white : Faint); PortSkin.Bar(new Rect(b.x + 120, ry - 6, 160, 12), (v - 7) / 7f, v > 10 ? PortSkin.Xp : PortSkin.Energy, 1f); Text(b.x + 294, ry, "" + v, v > 10 ? Green : Faint); }
+            Rect b = new Rect(x + i * 346, y, 338, 154); PortSkin.Plate(b, 0.8f, 0.85f); Text(b.x + 14, b.y + 20, PortLang.T(CodexData.RaceName[i]), PortSkin.Gold);
+            for (int a = 0; a < 5; a++) { int v = CodexData.RaceAtt[i][a]; float ry = b.y + 45 + a * 21; Text(b.x + 14, ry, CodexData.AttName(a), v > 10 ? Color.white : Faint); PortSkin.Bar(new Rect(b.x + 120, ry - 6, 160, 12), (v - 7) / 7f, v > 10 ? PortSkin.Xp : PortSkin.Energy, 1f); Text(b.x + 294, ry, "" + v, v > 10 ? Green : Faint); }
         }
         y += 180; Text(x, y, L("Difficulty, chosen with a new character", "Kesulitan, dipilih saat membuat karakter"), PortSkin.Gold); y += 26;
-        string[] nm = { "Casual", "Normal", "Hard" }, ds = { L("faster leveling", "naik level lebih cepat"), L("normal leveling", "naik level normal"), L("slower leveling", "naik level lebih lambat") }; int[] hp = { 70, 100, 150 };
+        string[] nm = { L("Casual", "Santai"), "Normal", L("Hard", "Sulit") }, ds = { L("faster leveling", "naik level lebih cepat"), L("normal leveling", "naik level normal"), L("slower leveling", "naik level lebih lambat") }; int[] hp = { 70, 100, 150 };
         for (int i = 0; i < 3; i++) { float cx = x + i * 346; Text(cx, y, nm[i], Color.white); PortSkin.Bar(new Rect(cx + 70, y - 6, 120, 12), hp[i] / 150f, PortSkin.Hp, 1f); Small(cx + 200, y, hp[i] + L("% health", "% nyawa"), PortSkin.Gold); Small(cx + 70, y + 18, L("enemies, ", "musuh, ") + ds[i], PortSkin.Soft); }
         y += 50; Text(x, y, L("Added in this version", "Tambahan di versi ini"), PortSkin.Gold); y += 14;
         for (int i = 0; i < CodexData.World.Length; i++) { Rect b = new Rect(x + i % 3 * 346, y + i / 3 * 96, 338, 90); PortSkin.Plate(b, 0.8f, 0.85f); Text(b.x + 12, b.y + 18, CodexData.World[i][0].ToString(), PortSkin.Gold); if (i == 0) for (int q = 1; q < 5; q++) PortSkin.SlotFrame(new Rect(b.xMax - 118 + q * 22, b.y + 8, 20, 20), PortLoot.Col[q]); SmallPara(b.x + 12, b.y + 38, 316, CodexData.World[i][1].ToString(), Color.white); }

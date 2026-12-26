@@ -21,6 +21,8 @@ public static class PortLoot
     static readonly int[][] SlotAtt = { new int[] { 2, 5, 4, 3, 9, 10, 11 }, new int[] { 0, 3, 7, 1 }, new int[] { 0, 3, 1, 7, 8, 5, 6 }, new int[] { 2, 5, 6, 4 }, new int[] { 4, 3, 6, 5, 9, 10, 11 }, new int[] { 0, 1, 2, 3, 4, 5, 6 }, new int[] { 0, 3, 2, 8, 7, 5, 6 }, new int[] { 1, 2, 4, 6 }, new int[] { 0, 2, 5, 3 }, new int[] { 3, 4, 5, 6, 9, 10, 11 } };
     static readonly string[] Pre = { "Mighty", "Swift", "Stalwart", "Wise", "Serene", "Vital", "Arcane", "Deadly", "Guarding", "Fireproof", "Mossbound", "Frostproof" };
     static readonly string[] Suf = { "of the Bear", "of the Fox", "of the Ox", "of the Owl", "of the Stag", "of Life", "of the Stars", "of Ruin", "of Warding", "of Embers", "of the Grove", "of Winter" };
+    static readonly string[] PreId = { "Perkasa", "Gesit", "Tangguh", "Bijak", "Tenteram", "Bugar", "Gaib", "Mematikan", "Penjaga", "Tahan Api", "Berlumut", "Tahan Beku" };
+    static readonly string[] SufId = { "Beruang", "Rubah", "Lembu", "Burung Hantu", "Rusa", "Kehidupan", "Bintang", "Kehancuran", "Penangkal", "Bara", "Rimba", "Musim Dingin" };
     static readonly string[] Leg = { "Nightfang", "Dawnkeeper", "Stormcall", "Ashbringer's", "Oathbound", "Wyrmheart", "Duskwarden", "Kingsfall", "Starforged", "Grimward", "Elderoak", "Ravenmark" };
 
     public static Item GetItem(GameDataLoader d, string id)
@@ -48,11 +50,22 @@ public static class PortLoot
         }
         float[] pw = { 1f, 1.03f, 1.06f, 1.09f, 1.12f }, gd = { 1f, 1.2f, 1.5f, 2f, 3f }; int[] step = { 0, 1, 1, 2, 2 };
         v.id = id; v.effectList = l; if (b.power > 0) v.power = Mathf.Max(b.power + step[r], Mathf.RoundToInt(b.power * pw[r])); v.goldValue = Mathf.RoundToInt(b.goldValue * gd[r]) + 2 * r;
-        if (r < 3) v.name = Pre[first] + " " + b.name; else if (r == 3) v.name = b.name + " " + Suf[first]; else { int of = b.name.IndexOf(" of ", StringComparison.OrdinalIgnoreCase); string[] w = (of > 0 ? b.name.Substring(0, of) : b.name).Split(' '); v.name = Leg[Next(ref s) % (uint)Leg.Length] + " " + w[w.Length - 1]; }
+        v.name = PortLang.Id ? NameId(b, r, first, ref s) : NameEn(b, r, first, ref s);
         return v;
     }
+    static string NameEn(Item b, int r, int first, ref uint s)
+    {
+        if (r < 3) return Pre[first] + " " + b.name; if (r == 3) return b.name + " " + Suf[first];
+        int of = b.name.IndexOf(" of ", StringComparison.OrdinalIgnoreCase); string[] w = (of > 0 ? b.name.Substring(0, of) : b.name).Split(' '); return Leg[Next(ref s) % (uint)Leg.Length] + " " + w[w.Length - 1];
+    }
+    // Bahasa Indonesia: benda dulu, baru sifatnya. Jenis dua kata (Sarung Tangan, Pelindung Kaki) tidak dipotong.
+    static string NameId(Item b, int r, int first, ref uint s)
+    {
+        if (r < 3) return b.name + " " + PreId[first]; if (r == 3) return b.name + " " + SufId[first];
+        string l = Leg[Next(ref s) % (uint)Leg.Length].Replace("'s", ""); string[] w = b.name.Split(' '); return (w.Length > 1 && (w[0] == "Sarung" || w[0] == "Pelindung" || w[0] == "Anak") ? w[0] + " " + w[1] : w[0]) + " " + l;
+    }
     // Nomor kekuatan legenda (urutan nama di Leg), -1 bila bukan benda legenda.
-    public static int LegendIndex(Item i) { if (RarityOf(i) != 4) return -1; int q = i.name.IndexOf(' '); return q < 0 ? -1 : Array.IndexOf(Leg, i.name.Substring(0, q)); }
+    public static int LegendIndex(Item i) { if (RarityOf(i) != 4) return -1; for (int k = 0; k < Leg.Length; k++) if (i.name.Contains(Leg[k].Replace("'s", ""))) return k; return -1; }
     public static Item BaseOf(Item i) { if (i == null) return null; int q = i.id.IndexOf('~'); return q > 0 ? owner.getItem(i.id.Substring(0, q)) : i; }
     public static int Tier(Item b) { return b.goldValue < 60 ? 1 : b.goldValue < 160 ? 2 : b.goldValue < 420 ? 3 : 4; }
     static uint Next(ref uint s) { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s >> 3; }
@@ -75,14 +88,14 @@ public static class PortLoot
         }
         foreach (KeyValuePair<string, int> k in seen) pool.Add(new KeyValuePair<int, string>(k.Value, k.Key));
         // Game tidak punya nama untuk atribut ini, sehingga efeknya tampil sebagai "+6%" saja.
-        int[] ai = { 25, 29, 35, 36, 39, 28 }; string[] an = PortLang.Id ? new string[] { "Kritis", "Tangkis", "TahanApi", "TahanRacun", "TahanEs", "Perisai" } : new string[] { "Crit", "Parry", "FireRes", "NatureRes", "IceRes", "Block" };
+        int[] ai = PortLang.Id ? new int[] { 25, 29, 35, 36, 39, 28, 0, 1, 2, 3, 4, 8, 9, 10, 26, 27 } : new int[] { 25, 29, 35, 36, 39, 28 }; string[] an = PortLang.Id ? new string[] { "Kritis", "Tangkis", "TahanApi", "TahanRacun", "TahanEs", "Perisai", "Kekuatan", "Kelincahan", "Ketahanan", "Kecerdasan", "Kebatinan", "Zirah", "Kesehatan", "Tenaga", "Memancing", "Menyelinap" } : new string[] { "Crit", "Parry", "FireRes", "NatureRes", "IceRes", "Block" };
         for (int i = 0; i < ai.Length; i++) if (ai[i] < Effect.effectAttDesc.Length && (PortLang.Id || string.IsNullOrEmpty(Effect.effectAttDesc[ai[i]]))) Effect.effectAttDesc[ai[i]] = an[i];
         Debug.Log("PortLoot: " + pool.Count + " perlengkapan dalam tabel level");
     }
     public static bool Fits(Item i)
     {
         return i != null && i.slot >= 0 && i.slot < 10 && i.stackSize <= 1 && !i.isArrows() && !i.isTorch() && !i.isFishingPole() && string.IsNullOrEmpty(i.startQuestId) && (i.topicList == null || i.topicList.Count == 0)
-            && !IsVirtual(i.id) && !questItem.ContainsKey(i.id) && !i.name.StartsWith("OLD");
+            && !IsVirtual(i.id) && !questItem.ContainsKey(i.id) && !PortLang.En(i).StartsWith("OLD");
     }
     public static string Make(string id, int r) { return id + "~" + r + UnityEngine.Random.Range(0, 0xFFFFF).ToString("X"); }
     static int RollRarity(float luck)      // luck 0..1 menggeser peluang ke tingkat tinggi
@@ -147,7 +160,7 @@ public static class PortLoot
     public static void MakeElite(ActorNPC n)
     {
         elite[n] = true; n.calcDerivedStats(); n.currentHealth = n.maxHealth; n.setBaseAtt(ActorBase.ATT_ATTACK_POWER, n.getBaseAtt(ActorBase.ATT_ATTACK_POWER) * 1.15f);
-        n.model.transform.localScale = n.model.transform.localScale * 1.15f; TargetInfo t = n.getExternalTargetInfo(); if (t != null) t.targetName = (PortLang.Id ? "Elite " : "Elite ") + n.npc.name; PortGlow.Aura(n);
+        n.model.transform.localScale = n.model.transform.localScale * 1.15f; TargetInfo t = n.getExternalTargetInfo(); if (t != null) t.targetName = "Elite " + PortLang.T(n.npc.name); PortGlow.Aura(n);
     }
 
     // ---- ambil cepat: true = selesai, layar loot tidak perlu dibuka ----

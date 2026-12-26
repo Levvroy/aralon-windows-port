@@ -91,8 +91,8 @@ public static class PortForge
     // ---- rune ----
     static readonly string[] rank = { "Etched", "Minor", "Major", "Greater", "Divine" }, kind = { "Strength", "Agility", "Endurance", "Intellect", "Spirit", "Health", "Energy" }; static readonly int[] rGold = { 40, 120, 400, 1200 };
     static Item[,] runes; static GameDataLoader runesOf;
-    static void LoadRunes() { if (runes != null && runesOf == PortLoot.owner) return; runesOf = PortLoot.owner; runes = new Item[5, 7]; foreach (Item i in Item.ListAll) for (int r = 0; r < 5; r++) for (int k = 0; k < 7; k++) if (i.isRune() && i.name == rank[r] + " " + kind[k] + " Rune" && runes[r, k] == null) runes[r, k] = i; }
-    public static bool RuneAt(Item i, out int r, out int k) { LoadRunes(); r = k = 0; if (i == null || !i.isRune()) return false; string n = i.name.EndsWith(" Rune 2") ? i.name.Substring(0, i.name.Length - 2) : i.name; for (r = 0; r < 5; r++) for (k = 0; k < 7; k++) if (n == rank[r] + " " + kind[k] + " Rune") return true; return false; }
+    static void LoadRunes() { if (runes != null && runesOf == PortLoot.owner) return; runesOf = PortLoot.owner; runes = new Item[5, 7]; foreach (Item i in Item.ListAll) for (int r = 0; r < 5; r++) for (int k = 0; k < 7; k++) if (i.isRune() && PortLang.En(i) == rank[r] + " " + kind[k] + " Rune" && runes[r, k] == null) runes[r, k] = i; }
+    public static bool RuneAt(Item i, out int r, out int k) { LoadRunes(); r = k = 0; if (i == null || !i.isRune()) return false; string n0 = PortLang.En(i), n = n0.EndsWith(" Rune 2") ? n0.Substring(0, n0.Length - 2) : n0; for (r = 0; r < 5; r++) for (k = 0; k < 7; k++) if (n == rank[r] + " " + kind[k] + " Rune") return true; return false; }
     public static Item RandomRune(int r) { LoadRunes(); return runes[r, UnityEngine.Random.Range(0, 7)]; }
     public static Item NextRune(Item i) { int r, k; return RuneAt(i, out r, out k) && r < 4 ? runes[r + 1, k] : null; }
     public static List<int> Same(Item i)
