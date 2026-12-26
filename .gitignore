@@ -1,0 +1,49 @@
+# --- The game is not part of this repository. Never commit anything below. ---
+
+# Your copy of the game and everything extracted from it
+/input/
+/managed/
+/patched/
+/data/
+/data.tmp/
+/managed.tmp/
+*.apk
+*.obb
+*.assets
+*.resS
+*.unity3d
+
+# Windows player built with Unity, and build output
+/shell/
+/build*/
+/obj/
+*.exe
+*.dll
+*.pdb
+*.zip
+
+# Unity project leftovers and licence files
+/tools/shell-project/*
+!/tools/shell-project/Assets/
+/tools/shell-project/Assets/*.unity
+*.meta
+*.ulf
+
+# Saves, test copies, logs
+/tests/run/
+/tests/saves/
+/tests/shots/
+*.bin
+*.log
+output_log.txt
+Aralon.ini
+
+# Python, editors, Windows
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.vs/
+Thumbs.db
+desktop.ini

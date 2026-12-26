@@ -1,0 +1,9 @@
+* text=auto eol=lf
+game/README.txt text eol=crlf
+game/CREDITS.txt text eol=crlf
+game/LICENSE-ReShade.txt text eol=crlf
+*.png binary
+*.jpg binary
+*.gif binary
+*.fx linguist-language=HLSL
+*.fxh linguist-vendored
