@@ -1,0 +1,95 @@
+{
+ "target": "Assembly-CSharp-firstpass.dll",
+ "game": "com.crescentmoongames.aralon 4.53",
+ "sha256": "e998082b854a580b185b8a5db059299cc647b032192be107065aca6367318f60",
+ "patches": [
+  {
+   "class": "InputHandler",
+   "method": ".cctor",
+   "il_offset": 0,
+   "old": "17",
+   "new": "16",
+   "why": "useTouches default true -> false, mengaktifkan jalur mouse + WASD bawaan developer"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 393,
+   "old": "22000048422200004842736600000a",
+   "new": "027bda0500047be009000400000000",
+   "why": "WASD mulai: titik asal tetap (50,50) -> guiGame.navCenter, karena arah dihitung relatif ke navCenter"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 445,
+   "old": "22000048422200004842736600000a",
+   "new": "027bda0500047be009000400000000",
+   "why": "WASD selesai: titik asal tetap (50,50) -> guiGame.navCenter, karena arah dihitung relatif ke navCenter"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 665,
+   "old": "22000048422200004842736600000a",
+   "new": "027bda0500047be009000400000000",
+   "why": "WASD gerak: titik asal tetap (50,50) -> guiGame.navCenter, karena arah dihitung relatif ke navCenter"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 714,
+   "old": "220000c841",
+   "new": "220000fa43",
+   "why": "W: simpangan 25 -> 500 px; ProcessPlayerMove memotongnya ke maxButtonRange = joystick penuh"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 759,
+   "old": "220000c841",
+   "new": "220000fa43",
+   "why": "S: simpangan 25 -> 500 px; ProcessPlayerMove memotongnya ke maxButtonRange = joystick penuh"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 799,
+   "old": "220000c841",
+   "new": "220000fa43",
+   "why": "A: simpangan 25 -> 500 px; ProcessPlayerMove memotongnya ke maxButtonRange = joystick penuh"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 844,
+   "old": "220000c841",
+   "new": "220000fa43",
+   "why": "D: simpangan 25 -> 500 px; ProcessPlayerMove memotongnya ke maxButtonRange = joystick penuh"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 234,
+   "old": "220000e1432200006b43736600000a",
+   "new": "027be7050004000000000000000000",
+   "why": "R (panjat naik): titik tetap (450,235) -> elemPosAscend"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 285,
+   "old": "220000e1432200003943736600000a",
+   "new": "027be8050004000000000000000000",
+   "why": "F (panjat turun): titik tetap (450,185) -> elemPosDescend"
+  },
+  {
+   "class": "GameInputTouch",
+   "method": "Update",
+   "il_offset": 1326,
+   "old": "17",
+   "new": "18",
+   "why": "klik-untuk-jalan bawaan pindah dari klik kanan ke klik tengah; klik kanan dipakai untuk kamera"
+  }
+ ]
+}
