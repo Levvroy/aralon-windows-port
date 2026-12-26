@@ -1,0 +1,10 @@
+Aralon: Sword and Shadow
+Game, art, music and story (c) Crescent Moon Games.
+
+Windows port with added gameplay features by Levvroy
+https://github.com/Levvroy
+
+Visual effects: ReShade 6.9.1 by crosire (BSD 3-Clause, see LICENSE-ReShade.txt).
+Engine: Unity 4.0.1 by Unity Technologies.
+
+Unofficial port. Not made or endorsed by Crescent Moon Games.
